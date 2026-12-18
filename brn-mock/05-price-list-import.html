@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment Price List · Import · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+<style>
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 10px; align-items: stretch; margin-bottom: 14px; }
+  .step { background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; position: relative; }
+  .step:not(:nth-child(3))::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: var(--primary); font-weight: 700; background: var(--body-bg, #f4f6f7); line-height: 1; }
+  .step b { display: block; color: var(--heading); margin-bottom: 2px; }
+  .step .text-muted { font-size: 12px; }
+  .num-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .steps .dl { display: flex; align-items: center; }
+  .file-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+  .file-row .field { flex: 1 1 360px; }
+  .file-row .control { gap: 8px; }
+  .file-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: #1d6f42; color: #fff; font-size: 10px; font-weight: 700; }
+  .result { display: none; }
+  .result.show { display: block; }
+  .pc-kpi.warn { border-color: #e2b93b; background: var(--orange-soft); }
+  .pc-kpi.warn b { color: var(--orange); }
+  .pc-kpi.ok b { color: #078a4a; }
+  .two { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+  .two h3 { font-size: 13.5px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  .two th.num { text-align: right; }
+  .two > div { min-width: 0; overflow-x: auto; }
+  .up { color: #b4541a; } .down { color: #078a4a; }
+  tr.flag td { background: var(--red-soft); }
+  tr.flag .chg { color: var(--red); font-weight: 700; }
+  .flag-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 8px; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 600; }
+  .miss-note { margin-top: 8px; font-size: 12px; color: var(--red); }
+  .actions-row { display: flex; gap: 10px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .banner { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: var(--green-soft); border: 1px solid #9fdcbc; color: #075c33; font-size: 13px; }
+  .banner.show { display: block; }
+  .flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .flow > div { border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; background: #fcfdfd; }
+  .flow b { display: block; color: var(--heading); margin-bottom: 4px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .chip { padding: 2px 8px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); font-size: 11.5px; font-weight: 600; }
+  .price-big { font-size: 17px; font-weight: 700; color: var(--primary); }
+  @media (max-width: 1000px) { .steps { grid-template-columns: 1fr; } .step::after { display: none; } .two, .flow { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-screen="05" data-menu="pricelist" data-crumbs="Selling|Equipment Price List|Import">
+<div class="content">
+  <div class="page-head">
+    <h1>Equipment Price List</h1>
+    <span class="pill green">Active · last import 02-11-2026</span>
+  </div>
+
+  <div class="mock-note"><b>One price list for all Sullair equipment.</b> One row per machine you can sell (Model × Pressure × Control × Cooling), one price in OMR. All prices on this screen are SAMPLE.</div>
+
+  <div class="steps">
+    <div class="step"><span class="num-dot">1</span><div><b>Download the price list</b><span class="text-muted">Every combination is already listed (243 rows).</span></div></div>
+    <div class="step"><span class="num-dot">2</span><div><b>Fill / update prices in Excel</b><span class="text-muted">Only the Price column. When Sullair changes prices, update and import again.</span></div></div>
+    <div class="step"><span class="num-dot">3</span><div><b>Import</b><span class="text-muted">New quotations use the new prices. Old quotations keep their price.</span></div></div>
+    <div class="dl"><a class="btn btn-primary" href="assets/BRN-equipment-price-list-SAMPLE.xlsx" download>⬇ Download Excel</a></div>
+  </div>
+
+  <div class="form-card">
+    <div class="section">
+      <div class="section-title">Import</div>
+      <div class="file-row">
+        <div class="field"><label>Price list file <span class="req">*</span></label>
+          <div class="control"><span class="file-ico">X</span>BRN-equipment-price-list-SAMPLE.xlsx <span class="text-muted">· 243 rows</span></div>
+        </div>
+        <button class="btn btn-primary" type="button" id="check">Check file</button>
+      </div>
+      <div class="help">Nothing changes until you press Import prices.</div>
+
+      <div class="result" id="result">
+        <div class="pc-kpis" style="margin-top:16px">
+          <div class="pc-kpi"><span>Rows read</span><b>243</b><small>all rows match the system</small></div>
+          <div class="pc-kpi ok"><span>Priced</span><b>241</b><small>ready to import</small></div>
+          <div class="pc-kpi warn"><span>Missing price</span><b>2</b><small>cannot be quoted</small></div>
+          <div class="pc-kpi"><span>Changed vs last import</span><b>12</b><small>see list below</small></div>
+        </div>
+
+        <div class="two">
+          <div>
+            <h3>Price changes <span class="badge gray">8 of 12 shown</span></h3>
+            <table class="grid">
+              <thead><tr><th>Product</th><th>Combination</th><th class="num">Old</th><th class="num">New</th><th class="num">Change</th></tr></thead>
+              <tbody id="changes"></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Missing price <span class="pill orange">2</span></h3>
+            <table class="grid">
+              <thead><tr><th>Product</th><th>Combination</th><th class="num">Price</th></tr></thead>
+              <tbody id="missing"></tbody>
+            </table>
+            <div class="miss-note">These machines cannot be quoted until priced. The salesperson sees "No price defined".</div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary btn-lg" type="button" id="import">Import prices</button>
+          <span class="text-muted">Imports 241 prices. Rows with no price are skipped.</span>
+        </div>
+        <div class="banner" id="done"><b>✓ 241 prices imported.</b> New quotations use them from now; existing quotations keep their price.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">How the price reaches the quotation</div>
+      <div class="flow">
+        <div><b>1 · Salesperson picks the machine</b>
+          <div class="chip-row"><span class="chip">AS55</span><span class="chip">10.6 bar</span><span class="chip">Fixed speed</span><span class="chip">Air</span></div></div>
+        <div><b>2 · System finds that row</b>
+          <span class="text-muted">Sullair AS · AS55 · 10.6 · Fixed speed · Air</span>
+          <div class="price-big" id="ex-price"></div><span class="text-muted">SAMPLE, put on the line automatically</span></div>
+        <div><b>3 · Discount if needed</b>
+          The salesperson may change the rate. It shows as a discount; a discount above the limit needs manager approval.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  const B = window.BRN;
+  const num = (v) => Number(v).toLocaleString("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const label = (p, s) => B.PRODUCTS[p].attrs.map((a) => s[a.name] + (a.unit ? " " + a.unit : "")).join(" · ");
+  const $ = (id) => document.getElementById(id);
+
+  // New = file price (data.js); old is backed out from the % change.
+  const CHANGES = [
+    ["Sullair AS", { Model: "AS22", Pressure: "8.6", Control: "Fixed speed", Cooling: "Air" }, 4],
+    ["Sullair AS", { Model: "AS37", Pressure: "8.6", Control: "VSD", Cooling: "Air" }, 5],
+    ["Sullair AS", { Model: "AS55", Pressure: "10.6", Control: "VSD", Cooling: "Air" }, 3],
+    ["Sullair AS", { Model: "AS90", Pressure: "7.6", Control: "Fixed speed", Cooling: "Water" }, 25],
+    ["Sullair WS", { Model: "WS45", Pressure: "8.6", Control: "Spiral valve", Cooling: "Air" }, 6],
+    ["Sullair WS", { Model: "WS75", Pressure: "10.6", Control: "VSD", Cooling: "Water" }, -3],
+    ["Sullair LS", { Model: "LS90", Pressure: "8", Control: "VSD (V)", Cooling: "Air" }, 4],
+    ["Sullair RFE Dryer", { Model: "RFE-459" }, -5],
+  ];
+  $("changes").innerHTML = CHANGES.map(([p, s, pct]) => {
+    const nw = B.amount(p, s), old = Math.round(nw / (1 + pct / 100)), flag = pct >= 20;
+    return `<tr class="${flag ? "flag" : ""}"><td class="nowrap">${p}</td><td class="combo">${label(p, s)}</td>
+      <td class="num">${num(old)}</td><td class="num">${num(nw)}</td>
+      <td class="num chg nowrap ${pct > 0 ? "up" : "down"}">${pct > 0 ? "+" : ""}${pct}%${flag ? '<span class="flag-tag">check this</span>' : ""}</td></tr>`;
+  }).join("");
+
+  const MISSING = [
+    ["Sullair AS", { Model: "AS110", Pressure: "12.6", Control: "VSD", Cooling: "Water" }],
+    ["Sullair LS", { Model: "LS110", Pressure: "10", Control: "VSD (V)", Cooling: "Water" }],
+  ];
+  $("missing").innerHTML = MISSING.map(([p, s]) =>
+    `<tr><td class="nowrap">${p}</td><td>${label(p, s)}</td><td class="num"><span class="badge orange">blank</span></td></tr>`).join("");
+
+  $("ex-price").textContent = B.omr(B.amount("Sullair AS", { Model: "AS55", Pressure: "10.6", Control: "Fixed speed", Cooling: "Air" }));
+
+  $("check").addEventListener("click", () => { $("result").classList.add("show"); $("check").textContent = "Check again"; });
+  $("import").addEventListener("click", (e) => { $("done").classList.add("show"); e.target.disabled = true; e.target.textContent = "Imported"; });
+  if (/#(checked|imported)/.test(location.hash)) $("check").click();
+  if (location.hash === "#imported") $("import").click();
+})();
+</script>
+</body>
+</html>

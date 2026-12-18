@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAT-DN-2026-00031 · Delivery Note · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+<style>
+  .grid-wrap { overflow-x: auto; }
+  table.grid { min-width: 640px; }
+  .serial { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--input-border); border-radius: var(--radius-sm); background: #fff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: nowrap; }
+  .serial::before { content: "#"; color: var(--primary); font-weight: 700; }
+  .dn-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  .sn-card { background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .sn-card .sn-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border-color); background: var(--surface-2); }
+  .sn-card .sn-head h3 { font-size: 14px; }
+  .sn-card .sn-head .pill { margin-left: auto; }
+  .sn-card .sn-body { padding: 12px 14px; display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .sn-card .field label { margin-bottom: 2px; }
+  .sn-card .control { min-height: 28px; padding: 3px 9px; font-size: 12.5px; }
+  .sn-card .sn-foot { padding: 10px 14px; border-top: 1px solid var(--border-color); font-size: 11.5px; color: var(--text-muted); }
+  .warr-note { margin-top: 10px; font-size: 12px; color: var(--subtle); background: var(--surface-2); border-radius: var(--radius-sm); padding: 8px 12px; }
+  tr.part-sub td:first-child, tr.part-sub td:nth-child(2) { color: transparent; }
+  .months { font-weight: 600; }
+  @media (max-width: 1200px) { .dn-split { grid-template-columns: 1fr; } .sn-card { max-width: 520px; } .sn-card .sn-body { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 640px) { .sn-card .sn-body { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body data-screen="x2" data-menu="delivery" data-crumbs="Stock|Delivery Note|MAT-DN-2026-00031">
+<div class="content">
+  <div class="page-head">
+    <h1>MAT-DN-2026-00031</h1>
+    <span class="pill orange">To Bill</span>
+    <span class="text-muted" id="cust-head"></span>
+    <div class="actions">
+      <button class="btn" type="button">⎙ Print</button>
+      <button class="btn" type="button">Create ▾</button>
+      <button class="btn" type="button" title="More actions">…</button>
+    </div>
+  </div>
+
+  <div class="mock-note"><b>Warranty start = delivery date</b> (to confirm with BRN: delivery or commissioning date?). On submit, each serial number records the customer, this delivery note and its warranty end date, so the service team can check cover from the serial plate alone.</div>
+
+  <nav class="tabs">
+    <a href="#" class="active">Details</a><a href="#">Address &amp; Contact</a><a href="#">Terms</a><a href="#">More Info</a><a href="#">Connections</a>
+  </nav>
+  <div class="form-card">
+    <div class="section">
+      <div class="fields">
+        <div class="field"><label>Customer <span class="req">*</span></label><div class="control link" id="f-cust"></div></div>
+        <div class="field"><label>Date <span class="req">*</span></label><div class="control" id="f-date"></div></div>
+        <div class="field"><label>Sales Order</label><div class="control link">SAL-ORD-2026-00027</div><div class="help">Made from quotation <a href="03-quotation-ready.html">BRN-RA-2026-00048</a></div></div>
+        <div class="field"><label>Customer's Purchase Order</label><div class="control">ANF/PO/2026/114 (sample)</div></div>
+        <div class="field"><label>Set Source Warehouse</label><div class="control link">Stores - BRN</div></div>
+        <div class="field"><label>Shipping Address</label><div class="control" id="f-site"></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="grid-top">
+        <span class="label">Items</span><span class="text-muted">2 lines</span>
+        <div class="tools"><span class="text-muted" style="font-size:12px">Stock Settings › Use Serial / Batch Fields is on, so the serial is entered on the line</span></div>
+      </div>
+      <div class="grid-wrap">
+        <table class="grid">
+          <thead><tr><th>No</th><th>Item Code</th><th>Description</th><th class="num">Qty</th><th>Warehouse</th><th>Serial No</th></tr></thead>
+          <tbody id="items"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Warranty <span class="muted">set from the product series · starts on the delivery date</span></div>
+      <div class="dn-split">
+        <div>
+          <div class="grid-wrap">
+            <table class="grid">
+              <thead><tr><th>Serial</th><th>Item</th><th>Part</th><th class="num">Warranty (months)</th><th>Starts</th><th>Ends</th></tr></thead>
+              <tbody id="warranty"></tbody>
+            </table>
+          </div>
+          <div class="warr-note">
+            <b>Other series get their own rule.</b> A Sullair LS (Diamond warranty) delivered on the same day would get:
+            air end <b>120 months</b>, motor, fan and coolers <b>60 months</b>, ending <span id="ls-ends"></span>.
+            The months live on the product series (Configurable Product › Warranty), not on each delivery.
+          </div>
+          <div class="help" style="margin-top:8px">Standard ERPNext keeps one Warranty Expiry Date per serial (here the air end). The part-by-part rows above are an extra table on the Serial No.</div>
+        </div>
+
+        <div class="sn-card">
+          <div class="sn-head"><span class="badge gray">Serial No</span><h3>SUL-AS55-2026-0412</h3><span class="pill blue">Delivered</span></div>
+          <div class="sn-body">
+            <div class="field"><label>Item Code</label><div class="control ro" id="sn-item"></div></div>
+            <div class="field"><label>Customer</label><div class="control ro" id="sn-cust"></div></div>
+            <div class="field"><label>Delivery Document</label><div class="control ro">Delivery Note · MAT-DN-2026-00031</div></div>
+            <div class="field"><label>Delivery Date</label><div class="control ro" id="sn-del"></div></div>
+            <div class="field"><label>Warranty Expiry Date (air end)</label><div class="control ro" id="sn-exp"></div></div>
+            <div class="field"><label>Maintenance Status</label><div class="control ro">Under Warranty</div></div>
+          </div>
+          <div class="sn-foot">Preview of the Serial No record after this delivery note is submitted.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  const B = window.BRN;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtDate = (d) => [d.getDate(), d.getMonth() + 1].map((x) => String(x).padStart(2, "0")).join("-") + "-" + d.getFullYear();
+  // Warranty ends the day before the same date N months later.
+  const endAfter = (start, months) => { const d = new Date(start.getFullYear(), start.getMonth() + months, start.getDate()); d.setDate(d.getDate() - 1); return d; };
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+
+  const delivered = new Date(); delivered.setHours(0, 0, 0, 0);
+  const AS_SEL = { Model: "AS55", Pressure: "10.6", Control: "Fixed speed", Cooling: "Air" };
+  const as = B.PRODUCTS["Sullair AS"], rfe = B.PRODUCTS["Sullair RFE Dryer"];
+  const LINES = [
+    { code: as.code(AS_SEL), name: as.name(AS_SEL), serial: "SUL-AS55-2026-0412", series: "Sullair AS",
+      parts: [["Air end", 60], ["Motor, coolers, controls and all other parts", 12]] },
+    { code: rfe.code({ Model: "RFE-459" }), name: rfe.name({ Model: "RFE-459" }), serial: "SUL-RFE-2026-1187", series: "Sullair RFE Dryer",
+      parts: [["Whole unit", 24]] },
+  ];
+
+  const C = B.CUSTOMER;
+  set("cust-head", esc(C.name)); set("f-cust", esc(C.name)); set("f-date", fmtDate(delivered));
+  set("f-site", esc(C.site) + ", " + esc(C.city));
+
+  set("items", LINES.map((l, i) => `<tr>
+    <td class="idx">${i + 1}</td>
+    <td class="item-code nowrap">${esc(l.code)} <span class="badge">Configured</span></td>
+    <td>${esc(l.name)}</td>
+    <td class="num">1</td>
+    <td class="nowrap">Stores - BRN</td>
+    <td><span class="serial">${esc(l.serial)}</span></td>
+  </tr>`).join(""));
+
+  set("warranty", LINES.map((l) => l.parts.map(([part, m], k) => `<tr${k ? ' class="part-sub"' : ""}>
+    <td class="nowrap">${esc(l.serial)}</td>
+    <td class="nowrap">${esc(l.code)}</td>
+    <td>${esc(part)}<div class="spec-line">${k ? "" : esc(l.series) + " · " + esc(B.PRODUCTS[l.series].warranty)}</div></td>
+    <td class="num months">${m}</td>
+    <td class="nowrap">${fmtDate(delivered)}</td>
+    <td class="nowrap">${fmtDate(endAfter(delivered, m))}</td>
+  </tr>`).join("")).join(""));
+
+  set("ls-ends", `${fmtDate(endAfter(delivered, 120))} and ${fmtDate(endAfter(delivered, 60))}`);
+  set("sn-item", esc(LINES[0].code)); set("sn-cust", esc(C.name));
+  set("sn-del", fmtDate(delivered)); set("sn-exp", fmtDate(endAfter(delivered, 60)));
+})();
+</script>
+</body>
+</html>

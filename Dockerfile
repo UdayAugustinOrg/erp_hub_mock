@@ -3,7 +3,7 @@
 FROM nginx:alpine
 
 # Serve the client mock sites from nginx's web root.
-# Accessible at:  /wj-mock/  ·  /alnasr-mock/  ·  /ndc-mock/  ·  /zubair-mock/  ·  /vodafone-mock/  ·  /hub-mock/  ·  /rah-mock/  ·  /ohb-mock/  ·  /oib-mock/  ·  /vehicle-inspection-mock/  ·  /igc-mock/  ·  /mec-mock/
+# Accessible at:  /wj-mock/  ·  /alnasr-mock/  ·  /ndc-mock/  ·  /zubair-mock/  ·  /vodafone-mock/  ·  /hub-mock/  ·  /rah-mock/  ·  /ohb-mock/  ·  /oib-mock/  ·  /vehicle-inspection-mock/  ·  /igc-mock/  ·  /mec-mock/  ·  /brn-mock/
 COPY wj-mock/       /usr/share/nginx/html/wj-mock/
 COPY alnasr-mock/   /usr/share/nginx/html/alnasr-mock/
 COPY ndc-mock/      /usr/share/nginx/html/ndc-mock/
@@ -19,5 +19,6 @@ COPY mec-mock/      /usr/share/nginx/html/mec-mock/
 COPY peniel-mock/   /usr/share/nginx/html/peniel-mock/
 COPY oman-gulf-s-a-mock/ /usr/share/nginx/html/oman-gulf-s-a-mock/
 COPY live-demo/     /usr/share/nginx/html/live-demo/
+COPY brn-mock/      /usr/share/nginx/html/brn-mock/
 
 EXPOSE 80

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>05 · Technical offer (print) · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+<style>
+  @page { size: A4; margin: 0; }
+  .pv-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid var(--border-color);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; margin-bottom: 12px; }
+  .pv-bar h1 { font-size: 16px; font-weight: 700; margin-right: 6px; }
+  .pv-bar select { height: 32px; border: 1px solid var(--input-border); border-radius: var(--radius-sm); padding: 0 8px; font: inherit; background: #fff; }
+  .pv-bar .lbl { font-size: 12px; color: var(--text-muted); }
+  .pv-bar .sw { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--subtle); cursor: pointer; }
+  .pv-bar .right { margin-left: auto; display: flex; gap: 8px; }
+  .pv-toast { position: fixed; right: 20px; bottom: 20px; background: #1f2a30; color: #fff; padding: 10px 14px; border-radius: 8px; font-size: 12.5px; display: none; z-index: 90; }
+  .print-wrap { border-radius: var(--radius); }
+
+  /* Offer sheet typography */
+  .sheet { position: relative; padding: 14mm 15mm 20mm; font-family: "Segoe UI", Arial, Helvetica, sans-serif; line-height: 1.45; overflow: hidden; }
+  .sheet .wm { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 96px; font-weight: 800;
+    letter-spacing: .12em; color: #0f626a; opacity: .045; pointer-events: none; white-space: nowrap; }
+  .lh { display: table; width: 100%; border-bottom: 2px solid #0f626a; padding-bottom: 8px; margin-bottom: 14px; }
+  .lh > div { display: table-cell; vertical-align: middle; }
+  .lh .mark { width: 54px; }
+  .lh .mark span { display: inline-block; width: 46px; height: 46px; line-height: 46px; text-align: center; background: #0f626a; color: #fff;
+    font-weight: 800; font-size: 15px; letter-spacing: .04em; border-radius: 4px; }
+  .lh .co b { display: block; font-size: 17px; color: #0b4a50; letter-spacing: .02em; }
+  .lh .co i { font-style: normal; font-size: 11px; color: #4a5560; }
+  .lh .reg { text-align: right; font-size: 10px; color: #4a5560; line-height: 1.5; }
+  .lh.compact { padding-bottom: 5px; margin-bottom: 12px; border-bottom-width: 1px; }
+  .lh.compact .mark span { width: 32px; height: 32px; line-height: 32px; font-size: 11px; }
+  .lh.compact .mark { width: 40px; }
+  .lh.compact .co b { font-size: 13px; }
+  .doc-title { text-align: center; margin: 4px 0 14px; }
+  .doc-title .t1 { font-size: 18px; font-weight: 800; letter-spacing: .18em; color: #0b4a50; }
+  .doc-title .t2 { font-size: 12px; font-weight: 700; letter-spacing: .04em; margin-top: 2px; }
+  .doc-title .t3 { font-size: 11px; color: #4a5560; letter-spacing: .1em; }
+  .refbox { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5px; }
+  .refbox td { padding: 2px 0; vertical-align: top; }
+  .refbox td.k { width: 105px; color: #4a5560; }
+  .refbox .r { text-align: right; }
+  .letter p { margin: 0 0 8px; text-align: justify; }
+  .offered { margin: 6px 0 10px 0; padding-left: 18px; }
+  .offered li { margin-bottom: 3px; }
+  .h-sec { font-size: 12.5px; font-weight: 700; color: #0b4a50; margin: 12px 0 6px; text-transform: uppercase; letter-spacing: .05em; }
+  .item-tag { display: inline-block; font-size: 10.5px; font-weight: 700; color: #0f626a; border: 1px solid #0f626a; padding: 1px 8px; border-radius: 3px; letter-spacing: .06em; }
+  .tech-head { display: table; width: 100%; margin: 8px 0 10px; }
+  .tech-head > div { display: table-cell; vertical-align: top; }
+  .tech-head .pic { width: 64mm; }
+  .tech-head .pic svg { width: 60mm; height: auto; border: 1px solid #d7e0e2; background: #f7fafa; }
+  .tech-head h2 { font-size: 17px; color: #1d2327; margin: 6px 0 2px; }
+  .tech-head .sub { font-size: 12px; font-weight: 600; color: #0b4a50; margin-bottom: 6px; }
+  .tech-head .code { font-size: 11px; color: #4a5560; }
+  .tech-head .tagline { font-size: 11.5px; color: #4a5560; margin-top: 6px; }
+  table.pt { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.pt th, table.pt td { border: 1px solid #b9c6c9; padding: 5px 8px; vertical-align: top; }
+  table.pt th { background: #e8f1f1; color: #0b4a50; font-weight: 700; text-align: left; font-size: 11px; }
+  table.pt td.k { width: 42%; color: #3a4449; background: #fafcfc; }
+  table.pt .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.pt .c { text-align: center; }
+  table.pt tr.tot td { font-weight: 700; }
+  table.pt tr.grand td { font-weight: 800; background: #e8f1f1; color: #0b4a50; }
+  table.pt .spec-mini { color: #4a5560; font-size: 10.5px; margin-top: 2px; }
+  table.pt thead { display: table-header-group; }
+  table.pt tr { page-break-inside: avoid; }
+  ul.specs-b { margin: 4px 0 0; padding-left: 18px; }
+  ul.feat { margin: 4px 0 0; padding-left: 18px; }
+  ul.feat li, ul.specs-b li { margin-bottom: 3px; }
+  .warranty { margin-top: 12px; padding: 7px 10px; border-left: 3px solid #0f626a; background: #f2f8f8; font-size: 11.5px; }
+  .words { margin-top: 10px; padding: 7px 10px; border: 1px solid #b9c6c9; font-size: 11.5px; }
+  .words b { color: #0b4a50; }
+  table.terms { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.terms td { padding: 4px 0; vertical-align: top; }
+  table.terms td.k { width: 130px; font-weight: 700; color: #1d2327; }
+  table.terms td.sep { width: 12px; }
+  .sign { display: table; width: 100%; margin-top: 18px; }
+  .sign > div { display: table-cell; vertical-align: bottom; width: 50%; }
+  .sign .stamp { width: 34mm; height: 34mm; border: 1px dashed #9fb2b5; border-radius: 50%; text-align: center; color: #9fb2b5; font-size: 10px;
+    line-height: 34mm; margin-left: auto; }
+  .sign .line { border-top: 1px solid #1d2327; width: 60mm; margin-top: 30px; padding-top: 3px; font-size: 11px; }
+  .pfoot { position: absolute; left: 15mm; right: 15mm; bottom: 8mm; display: table; width: calc(100% - 30mm); border-top: 1px solid #b9c6c9; padding-top: 4px; font-size: 9.5px; color: #5d686f; }
+  .pfoot > span { display: table-cell; }
+  .pfoot .m { text-align: center; } .pfoot .r { text-align: right; }
+  .muted-s { color: #4a5560; font-size: 11px; }
+</style>
+</head>
+<body data-screen="04" data-menu="quotation" data-crumbs="Selling|Quotation|BRN-RA-2026-00048|Print">
+<div class="content">
+  <div class="pv-bar no-print">
+    <h1>BRN-RA-2026-00048</h1>
+    <span class="lbl">Print format</span>
+    <select id="pv-format"><option>BRN Technical Offer</option><option>BRN Quotation</option><option>Standard</option></select>
+    <span class="lbl">Letter head</span>
+    <select id="pv-lh"><option>BRN</option><option>No Letter Head</option></select>
+    <label class="sw"><input type="checkbox" id="pv-spec" checked> Show spec table</label>
+    <span class="right">
+      <button class="btn" id="pv-print">⎙ Print</button>
+      <button class="btn" id="pv-pdf">⤓ PDF</button>
+      <button class="btn btn-primary" id="pv-email">✉ Email</button>
+    </span>
+  </div>
+  <div class="mock-note no-print"><b>Nothing on these pages is typed again.</b> The cover letter list, each technical page (model, spec table, warranty), the price schedule and the total in words are all read from the quotation lines the salesperson configured on steps 01–03. Change a line there and this offer changes with it. Terms and the standard-features text come from the print format, set up once per product series. Prices are SAMPLE.</div>
+  <div class="print-wrap" id="offer"></div>
+</div>
+<div class="pv-toast no-print" id="pv-toast"></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  const B = window.BRN, C = B.CUSTOMER;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const money = (v) => Number(v).toLocaleString("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const r3 = (v) => Math.round(v * 1000) / 1000;
+
+  function defaultLines() {
+    const mk = (product, sel, qty, group) => {
+      const p = B.PRODUCTS[product], rate = B.amount(product, sel);
+      return { product, sel, qty, group, item_code: p.code(sel), item_name: p.name(sel), specs: p.specs(sel), rate, amount: rate * qty };
+    };
+    return [mk("Sullair AS", { Model: "AS55", Pressure: "10.6", Control: "Fixed speed", Cooling: "Air" }, 1, "Compressor"),
+            mk("Sullair RFE Dryer", { Model: "RFE-459" }, 1, "Air Dryer")];
+  }
+  function loadLines() {
+    try { const a = JSON.parse(sessionStorage.getItem("brn_mock_lines") || "null"); if (Array.isArray(a) && a.length) return a; } catch (e) { /* fall back */ }
+    return defaultLines();
+  }
+
+  // Amount in words: "Omani Rials ... and Baisa ... Only"; works on integer baisa so 3-dp totals never drift.
+  const ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
+    "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  function under1000(n) {
+    const h = Math.floor(n / 100), rest = n % 100, out = [];
+    if (h) out.push(ONES[h] + " Hundred");
+    if (rest) out.push(rest < 20 ? ONES[rest] : TENS[Math.floor(rest / 10)] + (rest % 10 ? "-" + ONES[rest % 10] : ""));
+    return out.join(" ");
+  }
+  function intWords(n) {
+    if (n === 0) return "Zero";
+    const scales = [[1e9, "Billion"], [1e6, "Million"], [1e3, "Thousand"]], out = [];
+    for (const [v, name] of scales) { if (n >= v) { out.push(under1000(Math.floor(n / v)) + " " + name); n %= v; } }
+    if (n) out.push(under1000(n));
+    return out.join(" ");
+  }
+  function omrWords(total) {
+    const baisaAll = Math.round(total * 1000), rials = Math.floor(baisaAll / 1000), baisa = baisaAll % 1000;
+    let s = "Omani Rials " + intWords(rials);
+    if (baisa) s += " and Baisa " + intWords(baisa);
+    return s + " Only";
+  }
+
+  const FEATURES = {
+    AS: ["Sullair air end with a five-year air end warranty.", "Low pressure drop through the separator, saving power at full load.",
+      "Direct drive: efficient transmission with no belt maintenance.", "Shorter load/unload cycles that lower running cost.",
+      "Heavy-duty bearings for long service life.", "Modular inlet valve for reliable modulation.", "Compact footprint, one of the smallest in its class."],
+    WS: ["Low-noise enclosure suitable for installation near work areas.", "IE3 premium-efficiency motor, Modbus-ready controller.",
+      "Sullair air end with a five-year air end warranty.", "Large coolers sized for high ambient temperatures.", "Easy service access from one side."],
+    LS: ["Sullair-designed and built air end for 24/7 industrial duty.", "Diamond warranty: air end 10 years, motor, fan and coolers 5 years.",
+      "Spiral valve or VSD options to match output with demand.", "Wye-delta starter, full-voltage TEFC motor.", "Controller with remote monitoring and sequencing."],
+    RFE: ["Refrigerated drying to a stable pressure dew point.", "Aluminium heat exchanger with low pressure drop.",
+      "Zero-loss automatic condensate drain.", "Eco-friendly refrigerant, max working pressure 16 bar.", "Digital controller with dew point display and alarms."],
+  };
+
+  function svgCompressor() {
+    return `<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" aria-label="Compressor drawing">
+      <rect x="30" y="140" width="180" height="10" fill="#9aa8ad"/>
+      <rect x="36" y="38" width="168" height="102" rx="3" fill="#e9eef0" stroke="#55636a" stroke-width="1.5"/>
+      <rect x="36" y="38" width="168" height="14" fill="#0f626a"/>
+      <text x="44" y="48.5" font-size="8" font-family="Arial" font-weight="700" fill="#fff" letter-spacing="1">SULLAIR</text>
+      <rect x="150" y="60" width="44" height="30" rx="2" fill="#1f2a30"/><rect x="155" y="65" width="22" height="12" fill="#5fd0c2"/>
+      <circle cx="184" cy="71" r="3" fill="#e14e5a"/><circle cx="184" cy="82" r="3" fill="#0ab964"/>
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${48 + i * 11}" y="62" width="6" height="62" rx="1.5" fill="#c3ccd0"/>`).join("")}
+      <rect x="150" y="98" width="44" height="34" fill="none" stroke="#9aa8ad"/>
+      <line x1="150" y1="115" x2="194" y2="115" stroke="#9aa8ad"/>
+      <rect x="20" y="96" width="16" height="10" fill="#7d8b91"/></svg>`;
+  }
+  function svgDryer() {
+    return `<svg viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg" aria-label="Air dryer drawing">
+      <rect x="70" y="146" width="100" height="6" fill="#9aa8ad"/>
+      <rect x="78" y="22" width="84" height="124" rx="3" fill="#e9eef0" stroke="#55636a" stroke-width="1.5"/>
+      <rect x="78" y="22" width="84" height="12" fill="#0f626a"/>
+      <text x="85" y="31" font-size="7" font-family="Arial" font-weight="700" fill="#fff" letter-spacing="1">SULLAIR RFE</text>
+      <rect x="92" y="44" width="56" height="20" rx="2" fill="#1f2a30"/><text x="98" y="58" font-size="10" font-family="Arial" fill="#5fd0c2">+3°C</text>
+      ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="92" y="${74 + i * 10}" width="56" height="5" rx="1.5" fill="#c3ccd0"/>`).join("")}
+      <rect x="48" y="40" width="30" height="8" fill="#7d8b91"/><rect x="162" y="40" width="30" height="8" fill="#7d8b91"/>
+      <text x="40" y="36" font-size="7" font-family="Arial" fill="#55636a">IN</text><text x="186" y="36" font-size="7" font-family="Arial" fill="#55636a">OUT</text></svg>`;
+  }
+
+  const LH_FULL = () => `<div class="lh"><div class="mark"><span>BRN</span></div>
+      <div class="co"><b>BLUE RAY NATIONAL LLC</b><i>Authorised Distributor – Sullair · Compressed air systems</i></div>
+      <div class="reg">P.O. Box XXX, Muscat, Sultanate of Oman<br>Tel +968 XXXX XXXX · email: xxxx@xxxx.com<br>CR No. 1XXXXXX · VATIN OM1100XXXXXX</div></div>`;
+  const LH_SMALL = () => `<div class="lh compact"><div class="mark"><span>BRN</span></div>
+      <div class="co"><b>BLUE RAY NATIONAL LLC</b><i>Authorised Distributor – Sullair</i></div>
+      <div class="reg">${esc(B.QUOTE_NO)}<br>VATIN OM1100XXXXXX</div></div>`;
+
+  const specVal = (line, label) => ((line.specs || []).find((s) => s[0] === label) || [])[1];
+  function headline(line) {
+    const mp = specVal(line, "Motor power");
+    return mp || specVal(line, "Capacity") || "";
+  }
+
+  function render() {
+    const lines = loadLines(), showTable = document.getElementById("pv-spec").checked, withLH = document.getElementById("pv-lh").value === "BRN";
+    const today = new Date(), d2 = (n) => String(n).padStart(2, "0");
+    const fmt = (d) => `${d2(d.getDate())}.${d2(d.getMonth() + 1)}.${d.getFullYear()}`;
+    const valid = new Date(today.getTime() + 30 * 86400000);
+    const comp = lines.find((l) => l.group === "Compressor"), hasDryer = lines.some((l) => l.group === "Air Dryer");
+    const subject = comp ? `Requirement of Stationary Electric Air Compressor ${headline(comp)}${hasDryer ? " with Air Dryer" : ""}`
+      : `Supply of ${lines.map((l) => l.group).filter((g, i, a) => a.indexOf(g) === i).join(", ")}`;
+    const sub = lines.reduce((t, l) => t + Number(l.amount != null ? l.amount : l.rate * l.qty), 0);
+    const vat = r3(sub * B.VAT_RATE), grand = r3(sub + vat);
+
+    const pages = [];
+    // Page 1: cover letter
+    pages.push(`${withLH ? LH_FULL() : ""}
+      <div class="doc-title"><div class="t1">QUOTATION</div><div class="t2">SULLAIR STATIONARY ELECTRIC AIR COMPRESSOR</div><div class="t3">TECHNICAL OFFER</div></div>
+      <table class="refbox"><tr><td class="k">QTN</td><td><b>${esc(B.QUOTE_NO)}</b></td><td class="r">Date: <b>${fmt(today)}</b></td></tr>
+        <tr><td class="k">To</td><td><b>M/s ${esc(C.name)}</b><br>${esc(C.city)}, Sultanate of Oman</td><td class="r">Valid till: ${fmt(valid)}</td></tr>
+        <tr><td class="k">Subject</td><td colspan="2">${esc(subject)}</td></tr>
+        <tr><td class="k">Location</td><td colspan="2">${esc(C.site)}</td></tr>
+        <tr><td class="k">RFQ</td><td colspan="2">Direct customer</td></tr>
+        <tr><td class="k">Kind attention</td><td colspan="2">${esc(C.contact)}</td></tr></table>
+      <div class="letter">
+        <p>Dear Sir,</p>
+        <p>Thank you for the opportunity to introduce our company and products. As one of the world's leading compressor manufacturers, Sullair has delivered dependable rotary screw technology to industry for more than 50 years.</p>
+        <p>As an authorised distributor of Sullair products, Blue Ray National LLC combines the value of Sullair equipment with local support in Oman: product availability, trained service engineers and genuine spares.</p>
+        <p>We are pleased to submit our offer for a complete Sullair compressed air solution for your requirement. This offer comprises:</p>
+        <ol class="offered">${lines.map((l) => `<li><b>${esc(l.item_name)}</b> – Qty ${esc(l.qty)}</li>`).join("")}</ol>
+        <p>The technical specifications and features of each item follow on the next pages, then the price schedule and our terms. We look forward to hearing from you.</p>
+        <p style="margin-top:14px">With best regards,<br><b>${esc(B.SALES_PERSON)}</b><br>Blue Ray National LLC</p>
+      </div>`);
+
+    // One technical page per line
+    lines.forEach((l, i) => {
+      const p = B.PRODUCTS[l.product] || {}, series = p.series || "", feats = FEATURES[series] || [];
+      const specs = l.specs || [], model = (l.sel && l.sel.Model) || l.item_code;
+      const specHtml = showTable
+        ? `<table class="pt"><thead><tr><th colspan="2">Specifications · ${esc(model)}</th></tr></thead><tbody>
+            <tr><td class="k">Item code</td><td>${esc(l.item_code)}</td></tr>
+            ${specs.map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`
+        : `<ul class="specs-b"><li>Model: ${esc(model)}</li>${specs.map(([k, v]) => `<li>${esc(k)}: ${esc(v)}</li>`).join("")}</ul>`;
+      pages.push(`${withLH ? LH_SMALL() : ""}
+        <span class="item-tag">ITEM-${i + 1} · ${esc((l.group || "").toUpperCase())}</span>
+        <div class="tech-head"><div class="pic">${p.image === "dryer" ? svgDryer() : svgCompressor()}</div>
+          <div><h2>Technical Offer – ${esc(headline(l) || model)}</h2>
+            <div class="sub">${esc(l.item_name)}</div>
+            <div class="code">Item code ${esc(l.item_code)} · Qty ${esc(l.qty)}</div>
+            ${p.tagline ? `<div class="tagline">SULLAIR ${esc(series)} Series – ${esc(p.tagline)}</div>` : ""}</div></div>
+        <div class="h-sec">Specifications</div>${specHtml}
+        ${feats.length ? `<div class="h-sec">Standard features</div><ul class="feat">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+        ${p.warranty ? `<div class="warranty"><b>Warranty:</b> ${esc(p.warranty)}, from the date of commissioning, subject to genuine Sullair spares and service.</div>` : ""}`);
+    });
+
+    // Price schedule
+    pages.push(`${withLH ? LH_SMALL() : ""}
+      <div class="h-sec" style="margin-top:0">Commercial offer – price schedule</div>
+      <div class="muted-s" style="margin-bottom:8px">${esc(subject)} · Prices in OMR, delivered to your site in Oman</div>
+      <table class="pt"><thead><tr><th class="c" style="width:34px">S.No</th><th>Description</th><th class="c" style="width:40px">Qty</th>
+        <th class="n" style="width:92px">Unit price (OMR)</th><th class="n" style="width:98px">Total (OMR)</th></tr></thead><tbody>
+        ${lines.map((l, i) => `<tr><td class="c">${i + 1}</td><td><b>${esc(l.item_name)}</b>
+            <div class="spec-mini">${(l.specs || []).slice(0, 5).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join(" · ")}</div></td>
+          <td class="c">${esc(l.qty)}</td><td class="n">${money(l.rate)}</td><td class="n">${money(l.amount != null ? l.amount : l.rate * l.qty)}</td></tr>`).join("")}
+        <tr class="tot"><td colspan="4" class="n">Total (excl. VAT)</td><td class="n">${money(sub)}</td></tr>
+        <tr><td colspan="4" class="n">VAT ${Math.round(B.VAT_RATE * 100)}%</td><td class="n">${money(vat)}</td></tr>
+        <tr class="grand"><td colspan="4" class="n">GRAND TOTAL (OMR)</td><td class="n">${money(grand)}</td></tr></tbody></table>
+      <div class="words"><b>Total package price:</b> ${omrWords(grand)} (inclusive of VAT ${Math.round(B.VAT_RATE * 100)}%).</div>`);
+
+    // Terms, scope, exclusions, signature
+    const warr = lines.map((l) => (B.PRODUCTS[l.product] || {}).series && `${B.PRODUCTS[l.product].series} series: ${B.PRODUCTS[l.product].warranty}`)
+      .filter((w, i, a) => w && a.indexOf(w) === i);
+    const T = [["Country of origin", "As per the Sullair brochure for each model (Sullair, from U.S. and foreign components)."],
+      ["Prices", "In OMR, delivered to your site in Oman. All prices and charges are exclusive of VAT at 5%, shown separately."],
+      ["Delivery time", "8 to 10 weeks from receipt of purchase order and advance payment."],
+      ["Payment", "50% advance with order confirmation; 50% before delivery by post-dated cheque (PDC)."],
+      ["Warranty", warr.map(esc).join("<br>") + "<br>From the date of commissioning."],
+      ["Training", "Training for your technical team on operation and routine maintenance of the above equipment."],
+      ["Validity", "30 days from the date of this offer."]];
+    pages.push(`${withLH ? LH_SMALL() : ""}
+      <div class="h-sec" style="margin-top:0">Terms and conditions</div>
+      <table class="terms">${T.map(([k, v]) => `<tr><td class="k">${k}</td><td class="sep">:</td><td>${v}</td></tr>`).join("")}</table>
+      <div class="h-sec">Scope</div>
+      <ul class="feat"><li>Installation supervision at site.</li><li>Start-up and commissioning of the equipment by a BRN service engineer.</li>
+        <li>Operator training on site at handover.</li></ul>
+      <div class="h-sec">Exclusions</div>
+      <ul class="feat"><li>Unloading, placing, lifting and shifting from the delivery point; crane or forklift.</li>
+        <li>Air piping, ducting, fittings and drain lines.</li><li>Power cabling, isolator and breaker.</li>
+        <li>Civil work, flooring and foundation; any other site requirement, to be borne by the client.</li></ul>
+      <div class="h-sec">Genuine spares and oil</div>
+      <ul class="feat"><li>The end user must use genuine Sullair spares and Sullube compressor fluid as per the maintenance schedule, or the warranty lapses.</li>
+        <li>Oil sample analysis, where required for warranty, is at the end user's cost.</li></ul>
+      <p style="margin-top:12px">We trust the above meets your requirement and look forward to your valued order.</p>
+      <div class="sign"><div>With best regards,<br><b>For Blue Ray National LLC</b>
+          <div class="line">${esc(B.SALES_PERSON)}<br>Authorised Signatory</div></div>
+        <div><div class="stamp">Company stamp</div></div></div>`);
+
+    const N = pages.length;
+    document.getElementById("offer").innerHTML = pages.map((html, i) =>
+      `<div class="sheet"><div class="wm">QUOTATION</div>${html}
+        <div class="pfoot"><span>${esc(B.QUOTE_NO)}</span><span class="m">Blue Ray National LLC · Muscat, Sultanate of Oman</span><span class="r">Page ${i + 1} of ${N}</span></div></div>`).join("");
+  }
+
+  function toast(msg) { const t = document.getElementById("pv-toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.display = "none"), 2600); }
+  document.getElementById("pv-spec").addEventListener("change", render);
+  document.getElementById("pv-lh").addEventListener("change", render);
+  document.getElementById("pv-format").addEventListener("change", (e) => { if (e.target.value !== "BRN Technical Offer") toast(`Mock shows only "BRN Technical Offer"`); e.target.value = "BRN Technical Offer"; });
+  document.getElementById("pv-print").addEventListener("click", () => window.print());
+  document.getElementById("pv-pdf").addEventListener("click", () => { toast(`ERPNext would download ${B.QUOTE_NO}.pdf (mock: opening print dialog)`); setTimeout(() => window.print(), 400); });
+  document.getElementById("pv-email").addEventListener("click", () => toast(`Email dialog opens with the offer PDF attached, To: ${B.CUSTOMER.contact} (mock)`));
+  render();
+})();
+</script>
+</body>
+</html>

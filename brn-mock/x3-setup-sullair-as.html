@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sullair AS · Configurable Product · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+<style>
+  .prod-strip { display: flex; align-items: stretch; gap: 10px; margin: 0 0 16px; flex-wrap: wrap; }
+  .prod-strip .lead { align-self: center; font-weight: 600; margin-right: 4px; min-width: 220px; }
+  .prod-strip .lead small { display: block; font-weight: 400; color: var(--text-muted); }
+  .prod-card { flex: 1 1 170px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow); }
+  .prod-card.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(var(--primary-rgb), .12); }
+  .prod-card b { display: block; font-size: 14px; }
+  .prod-card .meta { color: var(--text-muted); font-size: 12px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 12px; border: 1px solid var(--border-color); background: #fff; font-size: 12px; }
+  .chip.on { background: var(--primary-soft); border-color: #b9d8d5; color: var(--primary); font-weight: 600; }
+  .chip.off { opacity: .4; text-decoration: line-through; }
+  code.cond { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 4px; padding: 1px 5px; word-break: break-word; }
+  .check { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: var(--primary); color: #fff; font-size: 11px; margin-right: 6px; }
+  .pane { display: none; } .pane.active { display: block; }
+  .tester { border: 1px solid var(--border-color); border-radius: var(--radius); padding: 14px; background: #fbfdfd; }
+  .tester .row { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; margin-top: 8px; }
+  .tester .why { color: var(--text-muted); font-size: 12px; margin-top: 10px; }
+  .pkg { border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; }
+  .pkg h4 { font-size: 14px; display: flex; gap: 8px; align-items: center; margin-bottom: 2px; }
+  .sample { font-size: 10px; font-weight: 700; color: var(--orange); background: var(--orange-soft); border-radius: 8px; padding: 0 6px; margin-left: 6px; }
+  .tabs a .badge { margin-left: 4px; }
+</style>
+</head>
+<body data-screen="x3" data-menu="setup" data-crumbs="Selling|Configurable Product|Sullair AS">
+<div class="content">
+  <div class="page-head">
+    <h1 title="DocType: Panel Product · name = product_name">Sullair AS</h1>
+    <span class="pill green" title="enabled = 1">Enabled</span>
+    <span class="text-muted">Configurable Product · set up once per series by Preethi</span>
+    <div class="actions">
+      <button class="btn" title="Panel Product button: re-applies price rules to variants already created">Reprice Existing Variants</button>
+      <button class="btn btn-primary">Save</button>
+    </div>
+  </div>
+
+  <div class="prod-strip" id="prodStrip"></div>
+
+  <nav class="tabs" id="tabs">
+    <a href="#details" data-tab="details" class="active">Details</a>
+    <a href="#options" data-tab="options">Specification options</a>
+    <a href="#option-rules" data-tab="option-rules">Option rules</a>
+    <a href="#price-rules" data-tab="price-rules">Price rules</a>
+    <a href="#spec-rules" data-tab="spec-rules">Spec rules <span class="badge">New</span></a>
+    <a href="#packages" data-tab="packages">Standard packages <span class="badge orange">Optional</span></a>
+    <a href="#variants" data-tab="variants">Variants created</a>
+  </nav>
+
+  <div class="form-card">
+    <!-- Details -->
+    <div class="pane active" id="pane-details">
+      <div class="section">
+        <div class="section-title">Product</div>
+        <div class="fields">
+          <div class="field"><label title="product_name">Product Name <span class="req">*</span></label><div class="control">Sullair AS</div></div>
+          <div class="field"><label title="abbr">Abbreviation</label><div class="control">AS</div></div>
+          <div class="field"><label title="enabled">&nbsp;</label><div class="control ro"><span class="check">✓</span>Enabled</div></div>
+          <div class="field"><label title="template_item (Link → Item)">Template Item <span class="req">*</span></label><div class="control link">SUL-AS</div>
+            <div class="help">Item with <b>Has Variants</b> ticked and the same 4 attributes. Variants are made from it.</div></div>
+          <div class="field"><label title="item_group (Link → Item Group)">Item Group</label><div class="control link">Compressors</div></div>
+          <div class="field"><label title="Item.brand on the template item">Brand</label><div class="control link">Sullair</div></div>
+          <div class="field"><label title="pricing_basis (Area / Weight / Length / Piece)">Pricing Basis</label><div class="control">Piece</div>
+            <div class="help">One compressor = one price. Panel Tech uses Area; BRN uses Piece.</div></div>
+          <div class="field"><label title="quote_mode">Quote Quantity As</label><div class="control">Total Quantity</div></div>
+          <div class="field"><label title="stock_uom (Link → UOM)">Stock UOM</label><div class="control link">Nos</div></div>
+          <div class="field"><label title="New field: groups this product on the quotation and technical offer">Print Group <span class="badge">New</span></label><div class="control">Compressor</div>
+            <div class="help">Quotation and technical offer list compressors together, dryers together.</div></div>
+          <div class="field" style="grid-column: span 2"><label title="description">Description</label><div class="control" id="tagline"></div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Stock, serial numbers &amp; warranty <span class="muted">kept on the template item SUL-AS; every variant copies them</span></div>
+        <div class="fields">
+          <div class="field"><label title="Item Defaults → default_warehouse">Default Warehouse</label><div class="control link">Main - BRN</div></div>
+          <div class="field"><label title="Item.has_serial_no">&nbsp;</label><div class="control ro"><span class="check">✓</span>Has Serial No</div></div>
+          <div class="field"><label title="Item.serial_no_series">Serial No Series</label><div class="control">SUL-AS-.YYYY.-.####</div>
+            <div class="help">e.g. SUL-AS-2026-0001, made on delivery.</div></div>
+          <div class="field"><label title="New: air-end warranty in months">Warranty: air end (months) <span class="badge">New</span></label><div class="control">60</div></div>
+          <div class="field"><label title="Item.warranty_period is in days in ERPNext; shown here in months">Warranty: rest of unit (months)</label><div class="control">12</div></div>
+          <div class="field"><label>&nbsp;</label><div class="help" style="margin-top:8px">Warranty start = delivery date. Both end dates are printed on the delivery note and kept on the serial number.</div></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title">Dimensions (all in millimetres) <span class="muted">not used for Piece pricing; left empty</span></div>
+      </div>
+    </div>
+
+    <!-- Specification options -->
+    <div class="pane" id="pane-options">
+      <div class="section">
+        <div class="grid-top"><span class="label" title="attributes (Table → Panel Product Attribute)">Attributes</span>
+          <span class="text-muted">The salesperson answers these in this order. Nothing else is picked.</span>
+          <div class="tools"><button class="btn btn-sm">Add Row</button></div></div>
+        <table class="grid">
+          <thead><tr><th title="idx">Order</th><th title="attribute (Link → Item Attribute)">Attribute</th><th title="allowed_values (one per line)">Allowed values</th><th title="print_group">Print group</th><th title="print_label">Print label</th></tr></thead>
+          <tbody id="attrRows"></tbody>
+        </table>
+        <div class="help" style="margin-top:8px">Each value must also exist on the Item Attribute in ERPNext, so variant items get proper attribute values.</div>
+      </div>
+    </div>
+
+    <!-- Option rules -->
+    <div class="pane" id="pane-option-rules">
+      <div class="section">
+        <div class="grid-top"><span class="label" title="DocType: Panel Option Rule (product = Sullair AS)">Option rules</span>
+          <span class="text-muted">When … then only allow … Combinations Sullair does not make can't be quoted.</span>
+          <div class="tools"><button class="btn btn-sm">New Option Rule</button></div></div>
+        <table class="grid">
+          <thead><tr><th>#</th><th title="conditions">When (conditions)</th><th title="target_attribute">Then limit attribute</th><th title="allowed_values">To these values</th><th title="note">Note</th></tr></thead>
+          <tbody id="ruleRows"></tbody>
+        </table>
+      </div>
+      <div class="section">
+        <div class="section-title">Test a combination <span class="muted">what the salesperson will be offered</span></div>
+        <div class="tester">
+          <div class="row"><label for="testModel"><b>Model</b></label>
+            <select id="testModel" class="control" style="max-width:260px"></select></div>
+          <div id="testOut"></div>
+          <div class="why" id="testWhy"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Price rules -->
+    <div class="pane" id="pane-price-rules">
+      <div class="section">
+        <div class="mock-note"><b>SAMPLE prices.</b> BRN fills real prices on live. Every amount below is a placeholder.</div>
+        <div class="grid-top"><span class="label" title="DocType: Panel Price Rule (product = Sullair AS)">Price rules</span>
+          <span class="text-muted">Every rule whose conditions match is added up. Price = sum of matching rules × quantity.</span>
+          <div class="tools"><button class="btn btn-sm">New Price Rule</button></div></div>
+        <table class="grid">
+          <thead><tr><th>#</th><th title="label">Label</th><th title="conditions (empty = always)">When (conditions)</th><th class="text-right" title="amount">Amount per Stock UOM (OMR)</th><th title="enabled">Enabled</th></tr></thead>
+          <tbody id="priceRows"></tbody>
+        </table>
+        <div class="help" style="margin-top:8px">VSD is +18% of the base unit, so it is one rule per model that offers VSD (AS30 and up).</div>
+      </div>
+    </div>
+
+    <!-- Spec rules -->
+    <div class="pane" id="pane-spec-rules">
+      <div class="section">
+        <div class="mock-note"><b>Looked-up values:</b> the salesperson never picks or types them; they go to the quotation line and the technical offer.</div>
+        <div class="grid-top"><span class="label">Spec rules <span class="badge">New</span></span>
+          <span class="text-muted">Same "when" format as option and price rules. Shown here for AS37 and AS55; other models are filled the same way.</span>
+          <div class="tools"><button class="btn btn-sm">New Spec Rule</button><button class="btn btn-sm">Import from sheet</button></div></div>
+        <table class="grid">
+          <thead><tr><th>Conditions</th><th>Spec label</th><th>Value</th><th class="text-right">Print order</th></tr></thead>
+          <tbody id="specRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Standard packages -->
+    <div class="pane" id="pane-packages">
+      <div class="section">
+        <div class="section-title">Standard packages <span class="badge orange">Optional – to confirm with BRN</span></div>
+        <div class="mock-note">A package fills every choice in one click; the salesperson can still change any of them. Amounts are <b>SAMPLE</b>.</div>
+        <div id="pkgList"></div>
+      </div>
+    </div>
+
+    <!-- Variants created -->
+    <div class="pane" id="pane-variants">
+      <div class="section">
+        <div class="mock-note" id="variantNote"></div>
+        <div class="grid-top"><span class="label">Variant items of SUL-AS</span><span class="text-muted">created when first quoted</span></div>
+        <table class="grid">
+          <thead><tr><th>Item code</th><th>Item name</th><th>First quoted on</th><th>Created</th><th class="text-right">Price (SAMPLE)</th></tr></thead>
+          <tbody id="variantRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  const B = window.BRN, NAME = "Sullair AS", P = B.PRODUCTS[NAME];
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = (id) => document.getElementById(id);
+  const attr = (n) => P.attrs.find((a) => a.name === n);
+  const chips = (vals, on) => `<div class="chips">${vals.map((v) => `<span class="chip${on && !on.includes(v) ? " off" : on ? " on" : ""}">${esc(v)}</span>`).join("")}</div>`;
+  // Real Panel rule syntax: "Attr=A|B; Attr2=C"
+  const cond = (when) => Object.entries(when).map(([k, v]) => `${k}=${[].concat(v).join("|")}`).join("; ");
+  const condCell = (when) => when && Object.keys(when).length ? `<code class="cond">${esc(cond(when))}</code>` : `<span class="text-muted">(always)</span>`;
+
+  $("tagline").textContent = P.tagline;
+
+  // Info strip: one card per configurable product, counts from data.js
+  $("prodStrip").innerHTML = `<div class="lead">${Object.keys(B.PRODUCTS).length} configurable products<small>Sullair AS · WS · LS · RFE Dryer</small></div>` +
+    Object.entries(B.PRODUCTS).map(([n, p]) => {
+      const models = p.attrs[0].values.length;
+      const opts = p.attrs.slice(1).reduce((t, a) => t + a.values.length, 0);
+      return `<div class="prod-card${n === NAME ? " current" : ""}"><b>${esc(n)}</b><div class="meta">${models} models · ${opts ? opts + " options" : "no options"} · ${p.option_rules.length} option rules</div><div class="meta">${esc(p.group)} · template ${esc(p.template)}</div></div>`;
+    }).join("");
+
+  // Specification options
+  $("attrRows").innerHTML = P.attrs.map((a, i) => `<tr><td class="idx">${i + 1}</td><td><b>${esc(a.name)}</b>${a.unit ? ` <span class="text-muted">(${esc(a.unit)})</span>` : ""}</td><td>${chips(a.values)}</td><td>Compressor</td><td>${esc(a.name === "Control" ? "Drive" : a.name)}</td></tr>`).join("");
+
+  // Option rules
+  $("ruleRows").innerHTML = P.option_rules.map((r, i) => `<tr><td class="idx">${i + 1}</td><td>${condCell(r.when)}</td><td><b>${esc(r.attr)}</b></td><td>${chips(r.allow)}</td><td>${esc(r.why)}</td></tr>`).join("");
+
+  // Test-a-combination widget
+  const sel = $("testModel");
+  sel.innerHTML = attr("Model").values.map((m) => `<option value="${m}">${esc(attr("Model").labels[m] || m)}</option>`).join("");
+  sel.value = "AS55";
+  function test() {
+    const s = { Model: sel.value }; const why = [];
+    $("testOut").innerHTML = ["Pressure", "Control", "Cooling"].map((n) => {
+      const r = B.allowed(NAME, n, s); why.push(...r.reasons);
+      return `<div class="row"><span>${n}</span>${chips(attr(n).values, r.values)}</div>`;
+    }).join("");
+    $("testWhy").innerHTML = why.length ? "Rules applied: " + why.map(esc).join(" · ") : "No rule limits this model.";
+  }
+  sel.addEventListener("change", test); test();
+
+  // Price rules (SAMPLE), generated from price()
+  const rows = [];
+  attr("Model").values.forEach((m) => rows.push([`${m} base unit`, { Model: m }, P.price({ Model: m })[0][1]]));
+  attr("Model").values.filter((m) => B.allowed(NAME, "Control", { Model: m }).values.includes("VSD"))
+    .forEach((m) => rows.push([`VSD drive (+18%) · ${m}`, { Model: m, Control: "VSD" }, P.price({ Model: m, Control: "VSD" })[1][1]]));
+  rows.push(["Water-cooled version", { Cooling: "Water" }, P.price({ Model: "AS90", Cooling: "Water" })[1][1]]);
+  rows.push(["High-pressure air end", { Pressure: ["12.6", "13.0"] }, P.price({ Model: "AS55", Pressure: "12.6" })[1][1]]);
+  $("priceRows").innerHTML = rows.map(([l, w, amt], i) => `<tr><td class="idx">${i + 1}</td><td>${esc(l)}</td><td>${condCell(w)}</td><td class="num">${B.omr(amt).replace("OMR ", "")}<span class="sample">SAMPLE</span></td><td><span class="check">✓</span></td></tr>`).join("");
+
+  // Spec rules (New), generated from specs()
+  const specRows = [];
+  const order = P.specs({ Model: "AS55" }).map((r) => r[0]);
+  const ord = (label) => order.indexOf(label) + 1;
+  ["AS37", "AS55"].forEach((m) => {
+    specRows.push(`<tr class="group-row"><td colspan="4">${esc(attr("Model").labels[m])}</td></tr>`);
+    const pressures = B.allowed(NAME, "Pressure", { Model: m }).values;
+    const vsd = B.allowed(NAME, "Control", { Model: m }).values.includes("VSD");
+    P.specs({ Model: m }).forEach(([label, val]) => {
+      if (label === "Working pressure" || label === "Power supply") return; // picked by salesperson / same for all
+      const add = (when, v, hint) => specRows.push(`<tr><td>${condCell(when)}</td><td>${esc(label)}</td><td><b>${esc(v)}</b>${hint ? ` <span class="text-muted">${esc(hint)}</span>` : ""}</td><td class="num">${ord(label)}</td></tr>`);
+      if (label === "Free air delivery") pressures.forEach((p) => add({ Model: m, Pressure: p }, P.specs({ Model: m, Pressure: p })[1][1]));
+      else {
+        add({ Model: m }, val);
+        if (label === "Weight" && vsd) add({ Model: m, Control: "VSD" }, P.specs({ Model: m, Control: "VSD" })[3][1], "(VSD cabinet adds weight)");
+      }
+    });
+  });
+  specRows.push(`<tr class="group-row"><td colspan="4">All models</td></tr>`);
+  specRows.push(`<tr><td>${condCell({})}</td><td>Power supply</td><td><b>${esc(P.specs({ Model: "AS55" })[7][1])}</b></td><td class="num">${ord("Power supply")}</td></tr>`);
+  $("specRows").innerHTML = specRows.join("");
+
+  // Standard packages
+  $("pkgList").innerHTML = B.PACKAGES.map((k) => {
+    const lines = k.lines.map((l) => {
+      const p = B.PRODUCTS[l.product];
+      return `<tr><td>${esc(l.product)}</td><td>${esc(Object.values(l.sel).join(" · "))}</td><td class="item-code">${esc(p.code(l.sel))}</td><td class="num">${l.qty}</td><td class="num">${B.omr(B.amount(l.product, l.sel) * l.qty)}<span class="sample">SAMPLE</span></td></tr>`;
+    }).join("");
+    return `<div class="pkg"><h4>${esc(k.title)} <span class="badge gray">${esc(k.id)}</span></h4><div class="text-muted" style="margin-bottom:8px">${esc(k.note)}</div>
+      <table class="grid"><thead><tr><th>Product</th><th>Choices</th><th>Item code</th><th class="text-right">Qty</th><th class="text-right">Amount</th></tr></thead><tbody>${lines}</tbody></table></div>`;
+  }).join("");
+
+  // Variants created so far
+  let combos = 0;
+  attr("Model").values.forEach((m) => {
+    const n = (a) => B.allowed(NAME, a, { Model: m }).values.length;
+    combos += n("Pressure") * n("Control") * n("Cooling");
+  });
+  const made = [
+    [{ Model: "AS55", Pressure: "10.6", Control: "Fixed speed", Cooling: "Air" }, B.QUOTE_NO, "12-12-2026"],
+    [{ Model: "AS37", Pressure: "8.6", Control: "VSD", Cooling: "Air" }, "BRN-RA 041-2026", "03-12-2026"],
+    [{ Model: "AS22", Pressure: "8.6", Control: "Fixed speed", Cooling: "Air" }, "BRN-RA 037-2026", "26-11-2026"],
+  ];
+  $("variantNote").innerHTML = `<b>No master list to maintain.</b> Sullair AS allows <b>${combos}</b> valid combinations, but a variant item is only created the first time a combination is quoted. Only ${made.length} exist so far.`;
+  $("variantRows").innerHTML = made.map(([s, q, d]) => `<tr><td class="item-code">${esc(P.code(s))}</td><td>${esc(P.name(s))}</td><td><a href="#">${esc(q)}</a></td><td>${d}</td><td class="num">${B.omr(B.amount(NAME, s))}</td></tr>`).join("");
+
+  // Client-side tabs, deep-linkable by hash
+  const tabs = document.querySelectorAll("#tabs a");
+  function show(id) {
+    if (!document.getElementById("pane-" + id)) id = "details";
+    tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === id));
+    document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + id));
+  }
+  tabs.forEach((t) => t.addEventListener("click", (e) => { e.preventDefault(); show(t.dataset.tab); history.replaceState(null, "", "#" + t.dataset.tab); }));
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

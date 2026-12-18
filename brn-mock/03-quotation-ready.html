@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRN-RA-2026-00048 · Quotation · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+<style>
+  .q-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .q-side { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 12px; }
+  .why-card { background: #fff; border: 1px solid var(--border-color); border-left: 3px solid var(--primary); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
+  .why-card h3 { font-size: 14px; margin-bottom: 10px; }
+  .why-card ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .why-card li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; font-size: 12.5px; }
+  .why-card li b { display: block; color: var(--heading); }
+  .co { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; line-height: 1; flex: none; }
+  th .co { width: 15px; height: 15px; font-size: 10px; margin-left: 4px; vertical-align: -2px; }
+  .old-vs-new { margin-top: 4px; font-size: 11.5px; }
+  .old-vs-new s { color: var(--red); }
+  .info-card { background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius); padding: 12px 14px; font-size: 12px; box-shadow: var(--shadow); }
+  .info-card .row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+  .grid-wrap { overflow-x: auto; }
+  table.grid { min-width: 640px; }
+  table.grid td .row-act { font-size: 12px; white-space: nowrap; }
+  .item-code .badge { margin-left: 6px; vertical-align: 1px; }
+  .tech-details { margin-top: 14px; border: 1px solid var(--border-color); border-radius: 8px; background: #fcfdfd; }
+  .tech-details > summary { padding: 10px 14px; cursor: pointer; font-weight: 600; color: var(--heading); }
+  .tech-details > summary .muted { font-weight: 400; color: var(--text-muted); font-size: 12px; margin-left: 6px; }
+  .tech-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .tech-line h4 { font-size: 13px; margin-bottom: 6px; }
+  .tech-line h4 small { font-weight: 400; color: var(--text-muted); margin-left: 6px; }
+  .totals-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 20px; align-items: start; }
+  .in-words { font-size: 12px; color: var(--subtle); }
+  .in-words b { display: block; color: var(--text-muted); font-weight: 500; font-size: 11.5px; margin-bottom: 2px; }
+  .terms > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--heading); }
+  .terms > summary::-webkit-details-marker { display: none; }
+  .terms > summary::after { content: "▾"; margin-left: auto; color: var(--text-muted); transition: transform .15s; }
+  .terms:not([open]) > summary::after { transform: rotate(-90deg); }
+  .terms-body { margin-top: 12px; }
+  .terms-text { border: 1px solid var(--input-border); border-radius: var(--radius-sm); padding: 12px 16px; background: #fff; }
+  .terms-text ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+  .terms-text li b { color: var(--heading); }
+  .reset { font-size: 12px; color: var(--text-muted); text-decoration: underline; cursor: pointer; }
+  .src-note { font-size: 11.5px; color: var(--text-muted); }
+  @media (max-width: 1200px) { .q-layout { grid-template-columns: 1fr; } .q-side { position: static; order: -1; } .why-card ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .q-side .info-card { display: none; } }
+  @media (max-width: 820px) { .why-card ol { grid-template-columns: 1fr; } .totals-row { grid-template-columns: 1fr; } .tabs { gap: 16px; overflow-x: auto; } }
+</style>
+</head>
+<body data-screen="03" data-menu="quotation" data-crumbs="Selling|Quotation|BRN-RA-2026-00048">
+<div class="content">
+  <div class="page-head">
+    <h1>BRN-RA-2026-00048</h1>
+    <span class="pill red">Draft</span>
+    <span class="text-muted" id="cust-head"></span>
+    <div class="actions">
+      <a class="btn btn-primary" href="02-pick-specs.html">⚙ Configure Product</a>
+      <a class="btn" href="04-technical-offer-print.html">⎙ Print</a>
+      <button class="btn" type="button" onclick="alert('Mock: submitting locks the quotation. Next step in ERPNext is Create › Sales Order.')">Submit</button>
+      <button class="btn" type="button" title="More actions">…</button>
+    </div>
+  </div>
+
+  <div class="mock-note"><b>Saved quotation.</b> The configurator put each line on the quotation: a unique item code, the price from BRN's price list and the technical data from the brochure values. <a class="reset" id="reset-demo">Reset demo</a> <span id="src-note" class="src-note"></span></div>
+
+  <div class="q-layout">
+    <div>
+      <nav class="tabs" id="tabs">
+        <a href="#details" class="active">Details</a>
+        <a href="#address">Address &amp; Contact</a>
+        <a href="#terms" data-open-terms>Terms</a>
+        <a href="#more">More Info</a>
+        <a href="#connections">Connections</a>
+      </nav>
+      <div class="form-card">
+        <div class="section" id="details">
+          <div class="fields">
+            <div class="field"><label>Series</label><div class="control ro">BRN-RA-.YYYY.-</div></div>
+            <div class="field"><label>Date <span class="req">*</span></label><div class="control" id="f-date"></div></div>
+            <div class="field"><label>Quotation To <span class="req">*</span></label><div class="control ro">Customer</div></div>
+            <div class="field"><label>Customer <span class="req">*</span></label><div class="control link" id="f-cust"></div></div>
+            <div class="field"><label>Valid Till</label><div class="control" id="f-valid"></div><div class="help">Date + 30 days (validity in the terms)</div></div>
+            <div class="field"><label>Order Type</label><div class="control ro">Sales</div></div>
+            <div class="field" style="grid-column: span 2"><label>Subject</label><div class="control">Supply of Rotary Screw Air Compressor with Air Dryer</div></div>
+            <div class="field"><label>Kind Attention</label><div class="control" id="f-attn"></div></div>
+            <div class="field"><label>Delivery Site</label><div class="control" id="f-site"></div><div class="help">Incoterm: DDP</div></div>
+            <div class="field"><label>Sales Person</label><div class="control link" id="f-sp"></div></div>
+            <div class="field"><label>Company</label><div class="control ro">Blue Ray National LLC</div></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Currency and Price List</div>
+          <div class="fields">
+            <div class="field"><label>Currency <span class="req">*</span></label><div class="control link">OMR</div></div>
+            <div class="field"><label>Price List <span class="req">*</span></label><div class="control link">Standard Selling</div></div>
+            <div class="field"><label>Taxes and Charges Template</label><div class="control link">Oman VAT 5% - BRN</div></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="grid-top">
+            <span class="label">Items</span>
+            <span class="text-muted" id="item-count"></span>
+            <div class="tools">
+              <a class="btn btn-sm btn-primary" href="02-pick-specs.html">⚙ Configure Product</a>
+              <button class="btn btn-sm" type="button" disabled>Add Row</button>
+            </div>
+          </div>
+          <div class="grid-wrap">
+            <table class="grid">
+              <thead><tr>
+                <th>No</th>
+                <th>Item Code<span class="co">1</span></th>
+                <th>Description<span class="co">2</span></th>
+                <th class="num">Qty</th>
+                <th class="num">Rate (OMR)<span class="co">3</span></th>
+                <th class="num">Amount (OMR)</th>
+                <th></th>
+              </tr></thead>
+              <tbody id="items"></tbody>
+            </table>
+          </div>
+
+          <details class="tech-details" id="tech">
+            <summary>Technical data stored on this line <span class="muted">from the Spec Rules · printed on the technical offer · nobody types it</span></summary>
+            <div class="tech-body" id="tech-body"></div>
+          </details>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Taxes and Totals</div>
+          <div class="totals-row">
+            <div class="in-words" id="in-words"></div>
+            <table class="pc-statement" id="totals"></table>
+          </div>
+        </div>
+
+        <div class="section" id="terms">
+          <details class="terms" id="terms-box">
+            <summary>Terms and Conditions <span class="badge gray">Sullair equipment supply</span></summary>
+            <div class="terms-body">
+              <div class="fields cols-2" style="margin-bottom:12px">
+                <div class="field"><label>Terms</label><div class="control link">Sullair equipment supply</div></div>
+                <div class="field"><label>Payment Terms Template</label><div class="control link">50% advance / 50% before delivery</div></div>
+              </div>
+              <div class="field"><label>Term Details</label>
+                <div class="terms-text"><ol id="terms-list"></ol></div>
+                <div class="help">Template text is copied in when the template is picked; warranty lines follow the product series on this quotation.</div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <aside class="q-side">
+      <div class="why-card">
+        <h3>Why this is better than the Word offer</h3>
+        <ol>
+          <li><span class="co">1</span><div><b>One item code per combination</b>Model, pressure, control and cooling make the code, e.g. <span id="why-code">AS55-10.6-FIX</span>. Same machine, same code, every time; stock, sales history and serials all hang on it.</div></li>
+          <li><span class="co">2</span><div><b>Specs can't be mistyped</b>Technical data comes from the Spec Rules, not from copy-paste.
+            <div class="old-vs-new">The old Word offer had the AS55 at both 1,410 kg and <s>1,520 kg</s>. Here it is <b style="display:inline">1,410 kg</b> everywhere.</div></div></li>
+          <li><span class="co">3</span><div><b>Price comes from your price list</b>The price of this exact machine comes from BRN's Excel price list (step 05). Discounts show separately; above the limit, a manager approves.</div></li>
+        </ol>
+      </div>
+      <div class="info-card">
+        <div class="row"><span class="text-muted">Status</span><span>Draft</span></div>
+        <div class="row"><span class="text-muted">Owner</span><span id="side-sp"></span></div>
+        <div class="row"><span class="text-muted">Lines from configurator</span><span id="side-lines"></span></div>
+        <div class="row"><span class="text-muted">Grand Total</span><b id="side-total"></b></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+(function () {
+  const B = window.BRN;
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const num = (v) => Number(v).toLocaleString("en", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const fmtDate = (d) => [d.getDate(), d.getMonth() + 1].map((x) => String(x).padStart(2, "0")).join("-") + "-" + d.getFullYear();
+
+  function buildLine(product, sel, qty) {
+    const p = B.PRODUCTS[product]; const rate = B.amount(product, sel);
+    return { product, sel, qty, group: p.group, item_code: p.code(sel), item_name: p.name(sel), specs: p.specs(sel), rate, amount: rate * qty };
+  }
+  const DEFAULT = [
+    buildLine("Sullair AS", { Model: "AS55", Pressure: "10.6", Control: "Fixed speed", Cooling: "Air" }, 1),
+    buildLine("Sullair RFE Dryer", { Model: "RFE-459" }, 1),
+  ];
+
+  let lines = DEFAULT, fromSession = false;
+  try {
+    const raw = sessionStorage.getItem("brn_mock_lines");
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed) && parsed.length) {
+      // Fill anything the configurator left out from the product rules.
+      lines = parsed.filter((l) => l && B.PRODUCTS[l.product]).map((l) => {
+        const base = buildLine(l.product, l.sel || {}, Number(l.qty) || 1);
+        const rate = l.rate != null ? Number(l.rate) : base.rate;
+        return Object.assign(base, l, { qty: base.qty, rate, amount: rate * base.qty, specs: (l.specs && l.specs.length) ? l.specs : base.specs });
+      });
+      if (!lines.length) lines = DEFAULT; else fromSession = true;
+    }
+  } catch (e) { lines = DEFAULT; }
+
+  function specSummary(specs) {
+    const m = Object.fromEntries(specs);
+    const pick = [
+      m["Free air delivery"] || m["Capacity"],
+      m["Working pressure"] || m["Max pressure"],
+      (m["Motor power"] || m["Power"] || "").split(" / ")[0],
+      m["Weight"],
+      m["Discharge connection"] || m["Connection"],
+    ];
+    return pick.filter((v) => v && v !== "—").map((v) => v.replace(" (ref.)", "")).join(" · ");
+  }
+
+  // Customer / header fields
+  const C = B.CUSTOMER; const today = new Date(); const valid = new Date(today); valid.setDate(valid.getDate() + 30);
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set("f-date", fmtDate(today)); set("f-valid", fmtDate(valid));
+  set("f-cust", esc(C.name)); set("cust-head", esc(C.name));
+  set("f-attn", esc(C.contact)); set("f-site", esc(C.site) + ", " + esc(C.city));
+  set("f-sp", esc(B.SALES_PERSON)); set("side-sp", esc(B.SALES_PERSON));
+  set("src-note", fromSession ? "· showing the lines you just configured" : "· showing the default 55 kW package");
+
+  // Items grid with group heading rows
+  const groups = [];
+  lines.forEach((l) => { let g = groups.find((x) => x.name === l.group); if (!g) groups.push(g = { name: l.group || "Other", lines: [] }); g.lines.push(l); });
+  let n = 0, rows = "";
+  groups.forEach((g) => {
+    rows += `<tr class="group-row"><td colspan="7">${esc(g.name)}</td></tr>`;
+    g.lines.forEach((l) => {
+      n++;
+      rows += `<tr>
+        <td class="idx">${n}</td>
+        <td class="item-code nowrap">${esc(l.item_code)}<span class="badge">Configured</span></td>
+        <td><div>${esc(l.item_name)}</div><div class="spec-line">${esc(specSummary(l.specs))}</div></td>
+        <td class="num">${esc(l.qty)}</td>
+        <td class="num">${num(l.rate)}</td>
+        <td class="num">${num(l.amount)}</td>
+        <td class="text-right"><a class="row-act" href="02-pick-specs.html">↻ Reconfigure</a></td>
+      </tr>`;
+    });
+  });
+  set("items", rows);
+  set("item-count", `${n} line${n === 1 ? "" : "s"}`);
+  set("side-lines", String(n));
+  const firstAs = lines.find((l) => l.group === "Compressor");
+  if (firstAs) set("why-code", esc(firstAs.item_code));
+
+  set("tech-body", `<div class="help" style="margin:0">These values were written onto each quotation line by the Spec Rules of the product when it was configured. The technical offer prints them as they are; nobody types or edits them.</div>` +
+    lines.map((l, i) => `<div class="tech-line"><h4>${i + 1}. ${esc(l.item_code)}<small>${esc(l.item_name)}</small></h4>
+      <div class="pc-specs">${l.specs.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("")}</div></div>`).join(""));
+
+  // Totals
+  const net = lines.reduce((t, l) => t + l.amount, 0);
+  const vat = Math.round(net * B.VAT_RATE * 1000) / 1000;
+  const grand = Math.round((net + vat) * 1000) / 1000;
+  set("totals", `<tr><td>Total Quantity</td><td>${lines.reduce((t, l) => t + Number(l.qty), 0)}</td></tr>
+    <tr class="pc-strong"><td>Net Total</td><td>${B.omr(net)}</td></tr>
+    <tr><td>VAT ${Math.round(B.VAT_RATE * 100)}% (Output VAT - BRN)</td><td>${B.omr(vat)}</td></tr>
+    <tr class="pc-final"><td>Grand Total</td><td>${B.omr(grand)}</td></tr>`);
+  set("side-total", B.omr(grand));
+
+  const ONES = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+  const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+  function under1000(n) {
+    const h = Math.floor(n / 100), r = n % 100, out = [];
+    if (h) out.push(ONES[h] + " Hundred");
+    if (r) out.push(r < 20 ? ONES[r] : TENS[Math.floor(r / 10)] + (r % 10 ? "-" + ONES[r % 10] : ""));
+    return out.join(" ");
+  }
+  function words(n) {
+    if (n === 0) return "Zero";
+    const scales = [[1e9, "Billion"], [1e6, "Million"], [1e3, "Thousand"]], out = [];
+    for (const [v, name] of scales) { if (n >= v) { out.push(under1000(Math.floor(n / v)) + " " + name); n %= v; } }
+    if (n) out.push(under1000(n));
+    return out.join(" ");
+  }
+  // OMR has 1,000 baisa to the rial, so work in whole baisa to avoid float drift.
+  function omrWords(v) {
+    const baisa = Math.round(v * 1000), rial = Math.floor(baisa / 1000), b = baisa % 1000;
+    return "Omani Rial " + words(rial) + (b ? " and " + words(b) + " Baisa" : "") + " only";
+  }
+  set("in-words", `<b>In Words</b>${omrWords(grand)}`);
+
+  // Terms template preview; warranty line per series on this quotation
+  const seen = {};
+  const warr = lines.filter((l) => !seen[l.product] && (seen[l.product] = 1))
+    .map((l) => `${esc(l.product)}: ${esc(B.PRODUCTS[l.product].warranty)}`).join("; ");
+  const TERMS = [
+    ["Origin", "USA / China, as per brochure."],
+    ["Prices", "In Omani Rial, delivered " + esc(C.site) + ", excluding 5% VAT (VAT shown separately)."],
+    ["Delivery", "8–10 weeks from receipt of PO and advance payment."],
+    ["Payment", "50% advance with PO; 50% before delivery by PDC."],
+    ["Warranty", warr + ". From the date of delivery, against manufacturing defects."],
+    ["Start-up & commissioning", "By BRN service engineer at site, included."],
+    ["Operator training", "Basic operation and daily checks for the customer's operators, included."],
+    ["Validity", "30 days from the date of this offer."],
+    ["Exclusions", "Lifting and placing, air piping, power cabling and civil work are in the customer's scope."],
+    ["Spares & oil", "Use of genuine Sullair spares and lubricant, with periodic oil-sample analysis, is a condition of the warranty."],
+  ];
+  set("terms-list", TERMS.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join(""));
+
+  // Tabs: Terms opens the collapsed section; others just move the underline
+  document.getElementById("tabs").addEventListener("click", (e) => {
+    const a = e.target.closest("a"); if (!a) return;
+    e.preventDefault();
+    document.querySelectorAll("#tabs a").forEach((x) => x.classList.toggle("active", x === a));
+    if (a.hasAttribute("data-open-terms")) { const t = document.getElementById("terms-box"); t.open = true; t.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  });
+  document.getElementById("reset-demo").addEventListener("click", () => { try { sessionStorage.removeItem("brn_mock_lines"); sessionStorage.clear(); } catch (e) {} location.reload(); });
+})();
+</script>
+</body>
+</html>

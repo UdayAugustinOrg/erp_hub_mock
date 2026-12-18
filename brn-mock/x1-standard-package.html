@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configure: standard package · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+</head>
+<body data-screen="x1" data-menu="quotation" data-crumbs="Selling|Quotation|New Quotation">
+<div class="content"><div id="quotation"></div></div>
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/configurator.js"></script>
+<script>
+// Screen 03: dialog opens on "Standard package"; adding the package moves on to step 03.
+(function () {
+  BRNConfigurator.clear();
+  let all = [];
+  const openDialog = () => BRNConfigurator.open({
+    mode: "package",
+    onAdd: (lines, info) => {
+      all = all.concat(lines); form.setLines(all);
+      if (info.closing) setTimeout(() => { location.href = "03-quotation-ready.html"; }, 700);
+    },
+  });
+  const form = BRNConfigurator.mountQuotation(document.getElementById("quotation"), { onConfigure: openDialog, nextNote: false });
+  openDialog();
+})();
+</script>
+</body>
+</html>

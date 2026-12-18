@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Quotation · BRN mock</title>
+<link rel="stylesheet" href="assets/brn.css">
+</head>
+<body data-screen="01" data-menu="quotation" data-crumbs="Selling|Quotation|New Quotation">
+<div class="content"><div id="quotation"></div></div>
+<script src="assets/data.js"></script>
+<script src="assets/shell.js"></script>
+<script src="assets/configurator.js"></script>
+<script>
+// Screen 01: empty new quotation; Configure Product adds configured lines to the grid.
+(function () {
+  BRNConfigurator.clear();
+  let all = [];
+  const form = BRNConfigurator.mountQuotation(document.getElementById("quotation"), {
+    callouts: true,
+    onConfigure: () => BRNConfigurator.open({ mode: "steps", onAdd: (lines) => { all = all.concat(lines); form.setLines(all); } }),
+  });
+})();
+</script>
+</body>
+</html>
